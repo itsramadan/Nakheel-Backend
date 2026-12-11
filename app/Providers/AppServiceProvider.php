@@ -15,11 +15,13 @@ class AppServiceProvider extends ServiceProvider
     {
         $credentialsPath = config('services.firebase.credentials');
 
-        // بنسجّل الـ binding بس لو ملف الـ service account موجود فعلاً.
-        // لو مش موجود، مبنعملوش binding خالص - FcmChannel بيتأكد بـ
+        // بنسجّل الـ binding بس لو:
+        // ١) ملف الـ service account موجود فعلاً.
+        // ٢) مكتبة kreait/firebase-php متضايفة لـ composer فعلاً (class_exists).
+        // لو أي شرط ناقص، مبنعملوش binding خالص - FcmChannel بيتأكد بـ
         // app()->bound(Messaging::class) قبل ما يستخدمه، فمفيش أي error،
-        // بس push notifications هتفضل متوقفة لحد ما الملف يتحط في مكانه.
-        if ($credentialsPath && is_file($credentialsPath)) {
+        // بس push notifications هتفضل متوقفة لحد ما الشرطين يتحققوا.
+        if ($credentialsPath && is_file($credentialsPath) && class_exists(Factory::class)) {
             $this->app->singleton(Messaging::class, fn () => (new Factory)
                 ->withServiceAccount($credentialsPath)
                 ->createMessaging());
